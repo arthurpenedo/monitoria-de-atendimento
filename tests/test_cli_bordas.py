@@ -25,6 +25,13 @@ def test_avaliar_arquivo_fora_de_utf8_ou_sem_falantes_devolve_2(tmp_path, capsys
     assert "Não consegui avaliar" in capsys.readouterr().err
 
 
+def test_avaliar_transcricao_vazia_devolve_2(tmp_path, capsys):
+    vazio = tmp_path / "vazio.txt"
+    vazio.write_text("\n  \n", encoding="utf-8")
+    assert main(["avaliar", str(vazio)]) == 2
+    assert "vazia" in capsys.readouterr().err
+
+
 def test_saida_apontando_para_pasta_devolve_2(tmp_path, capsys):
     assert main(["benchmark", "--n", "1", "--saida", str(tmp_path)]) == 2
     assert main(["demo", "--saida", str(tmp_path)]) == 2

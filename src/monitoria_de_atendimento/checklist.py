@@ -85,6 +85,8 @@ def ler_transcricao(texto: str) -> list[Fala]:
             falas[-1].texto += " " + linha
         else:
             raise ValueError("a transcrição deve começar com 'Atendente:' ou 'Cliente:'")
+    if not falas:
+        raise ValueError("a transcrição está vazia")
     return falas
 
 
