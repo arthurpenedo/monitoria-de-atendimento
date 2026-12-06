@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from monitoria_de_atendimento.cli import main
 
 
@@ -35,6 +37,16 @@ def test_saida_dentro_de_arquivo_devolve_2_sem_traceback(tmp_path, capsys):
     assert main(["benchmark", "--n", "1", "--saida", str(arq / "x.md")]) == 2
     assert main(["demo", "--saida", str(arq / "x.html")]) == 2
     assert "passa por um arquivo" in capsys.readouterr().err
+
+
+def test_saida_que_nao_da_para_gravar_devolve_2_sem_traceback(tmp_path, monkeypatch, capsys):
+    def nega(self, *a, **k):
+        raise PermissionError("sem permissão")
+
+    monkeypatch.setattr(Path, "write_text", nega)
+    assert main(["benchmark", "--n", "1", "--saida", str(tmp_path / "b.txt")]) == 2
+    assert main(["demo", "--saida", str(tmp_path / "p.html")]) == 2
+    assert capsys.readouterr().err.count("não consegui gravar") == 2
 
 
 def test_benchmark_n_zero_devolve_2(capsys):

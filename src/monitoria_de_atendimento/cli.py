@@ -9,6 +9,17 @@ from .checklist import monitorar, relatorio
 from .sintetico import gerar_lote
 
 
+def _gravar(destino: Path, texto: str) -> bool:
+    """Grava criando a pasta; sem permissão ou disco cheio, avisa em vez de mostrar traceback."""
+    try:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_text(texto, encoding="utf-8")
+    except OSError as erro:
+        print(f"erro: não consegui gravar {destino}: {erro}", file=sys.stderr)
+        return False
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="monitoria-de-atendimento")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -62,17 +73,16 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         texto = rodar(args.n, args.semente)
         print(texto)
-        if args.saida:
-            Path(args.saida).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.saida).write_text(texto + "\n", encoding="utf-8")
+        if args.saida and not _gravar(Path(args.saida), texto + "\n"):
+            return 2
     elif args.cmd == "demo":
         from .demo import gerar_html
         if args.quantas < 1:
             print("--quantas precisa ser 1 ou mais.", file=sys.stderr)
             return 2
         saida = Path(args.saida)
-        saida.parent.mkdir(parents=True, exist_ok=True)
-        saida.write_text(gerar_html(args.quantas), encoding="utf-8")
+        if not _gravar(saida, gerar_html(args.quantas)):
+            return 2
         print(f"página gravada em {saida}")
     return 0
 
