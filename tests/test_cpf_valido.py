@@ -18,5 +18,12 @@ def test_digito_sobrescrito_nao_derruba_a_checagem():
     assert _cpf_valido("529.982.247-25") is True
 
 
+def test_tipo_errado_nao_e_cpf_e_nao_quebra():
+    from monitoria_de_atendimento.checklist import _cpf_valido
+
+    for valor in (None, 52998224725, 5.0, b"52998224725", ["52998224725"]):
+        assert _cpf_valido(valor) is False
+
+
 def test_cpf_de_numeros_repetidos_nao_conta():
     assert monitorar("Atendente: Digite 11111111111 no painel.").ok("lgpd")

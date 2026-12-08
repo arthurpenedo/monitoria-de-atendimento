@@ -118,7 +118,9 @@ def _palavra(termo: str, texto: str, fim: bool = True) -> bool:
 
 
 def _cpf_valido(numero: str) -> bool:
-    d = [int(c) for c in numero if c.isascii() and c.isdigit()]  # "²".isdigit() é True e int() quebraria
+    if not isinstance(numero, str):  # None ou inteiro: não é CPF, e iterar quebraria com TypeError
+        return False
+    d =[int(c) for c in numero if c.isascii() and c.isdigit()]  # "²".isdigit() é True e int() quebraria
     if len(d) != 11 or len(set(d)) == 1:
         return False
     for n in (9, 10):
