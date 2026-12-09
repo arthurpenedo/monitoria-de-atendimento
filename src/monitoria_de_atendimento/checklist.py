@@ -61,6 +61,8 @@ DICAS = {
 
 
 def normalizar(texto: str) -> str:
+    if texto is None:  # campo vazio de planilha/JSON
+        return ""
     base = unicodedata.normalize("NFD", texto.lower())
     return "".join(c for c in base if unicodedata.category(c) != "Mn")
 
@@ -73,6 +75,8 @@ class Fala:
 
 def ler_transcricao(texto: str) -> list[Fala]:
     """Linhas `Atendente: ...` e `Cliente: ...`; linha sem prefixo continua a fala anterior."""
+    if not isinstance(texto, str):
+        raise TypeError(f"a transcrição precisa ser texto, veio {type(texto).__name__}")
     falas: list[Fala] = []
     for linha in texto.splitlines():
         linha = linha.strip()
@@ -208,7 +212,12 @@ def _lgpd(at: list[tuple[int, str, str]], idx_valida: int | None) -> ResultadoIt
 
 
 def monitorar(transcricao: str | list[Fala]) -> Monitoria:
-    falas = ler_transcricao(transcricao) if isinstance(transcricao, str) else transcricao
+    if isinstance(transcricao, str):
+        falas = ler_transcricao(transcricao)
+    elif isinstance(transcricao, list) and all(isinstance(f, Fala) for f in transcricao):
+        falas = transcricao
+    else:
+        raise TypeError("monitorar espera texto ou uma lista de Fala")
     at = [(i, f.texto, normalizar(f.texto)) for i, f in enumerate(falas) if f.autor == "atendente"]
     cliente = normalizar(" ".join(f.texto for f in falas if f.autor == "cliente"))
     identidade, idx_valida = _identidade(at)
