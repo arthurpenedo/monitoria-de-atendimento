@@ -231,6 +231,8 @@ def monitorar(transcricao: str | list[Fala]) -> Monitoria:
 
 
 def relatorio(m: Monitoria) -> str:
+    if not isinstance(m, Monitoria):
+        raise TypeError(f"relatorio espera uma Monitoria, veio {type(m).__name__}")
     linhas = ["| Item | Pontos | Evidência |", "|---|---|---|"]
     for i in ITENS:
         r = m.itens[i]
