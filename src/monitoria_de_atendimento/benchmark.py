@@ -30,6 +30,10 @@ def acerto_curados() -> tuple[int, int, list[str]]:
 
 
 def rodar(n: int = 500, semente: int = 42) -> str:
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise TypeError(f"n precisa ser um inteiro, não {type(n).__name__}")
+    if n < 1:
+        raise ValueError(f"n precisa ser 1 ou mais, veio {n}")
     lote = gerar_lote(n, semente)
     certos = dict.fromkeys(ITENS, 0)
     base = dict.fromkeys(ITENS, 0)
