@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .benchmark import rodar
 from .checklist import monitorar, relatorio
 from .sintetico import gerar_lote
@@ -22,6 +23,7 @@ def _gravar(destino: Path, texto: str) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="monitoria-de-atendimento")
+    p.add_argument("--version", action="version", version=f"monitoria-de-atendimento {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     a = sub.add_parser("avaliar", help="avalia uma transcrição em texto (linhas 'Atendente:' e 'Cliente:')")
