@@ -119,3 +119,9 @@ def test_cli_benchmark_grava_saida(tmp_path, capsys):
     arq = tmp_path / "b.md"
     assert main(["benchmark", "--n", "20", "--saida", str(arq)]) == 0
     assert arq.read_text(encoding="utf-8").strip() == capsys.readouterr().out.strip()
+
+
+def test_so_cliente_fala_zera_a_saudacao_sem_quebrar():
+    m = monitorar("Cliente: Alô? Tem alguém aí?\nCliente: Preciso de ajuda.")
+    assert not m.ok("saudacao")
+    assert "sem fala do atendente" in m.itens["saudacao"].evidencias
